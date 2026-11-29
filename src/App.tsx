@@ -12,6 +12,9 @@ import {
 import { PersonalizedRecommendationSection } from "./components/recommendations/PersonalizedRecommendationSection";
 import { CategoryOverview } from "./components/common/CategoryOverview";
 import { AdSenseBanner } from "./components/common/AdSenseBanner";
+import { ToolGuide } from "./components/common/ToolGuide";
+import { HOME_INTRO } from "./data/guides";
+import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL, isPlainClick, toolIdFromPath, toolPath, toolTitle } from "./utils/routes";
 import {
   Search,
   Star,
@@ -31,7 +34,10 @@ import {
 } from "lucide-react";
 
 export default function App() {
-  const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(() => {
+    const id = toolIdFromPath(window.location.pathname) || window.location.hash.replace("#", "");
+    return TOOLS.some((t) => t.id === id) ? id : null;
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<ToolCategory | "favorites">("all");
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -59,24 +65,56 @@ export default function App() {
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Sync with URL Hash for natural browser navigation
+  // Track usage count and recency for personalization engine
+  const recordVisit = (toolId: string) => {
+    setUsageMap(recordToolUsage(toolId));
+    setRecentTools((prev) => {
+      const next = [toolId, ...prev.filter((id) => id !== toolId)].slice(0, 6);
+      try {
+        localStorage.setItem("omnitools_recent", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  // 주소(/tools/도구ID/)와 화면을 맞춥니다. 예전 #도구ID 주소는 새 주소로 바꿉니다.
+  const firstVisitRecorded = useRef(false);
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace("#", "");
-      if (hash && TOOLS.some((t) => t.id === hash)) {
-        setSelectedToolId(hash);
-        // Track usage on hash navigation
-        const updated = recordToolUsage(hash);
-        setUsageMap(updated);
-      } else {
-        setSelectedToolId(null);
+    const syncFromLocation = () => {
+      const hashId = window.location.hash.replace("#", "");
+      if (TOOLS.some((t) => t.id === hashId)) {
+        window.history.replaceState(null, "", toolPath(hashId));
       }
+      const id = toolIdFromPath(window.location.pathname);
+      const valid = id && TOOLS.some((t) => t.id === id) ? id : null;
+      setSelectedToolId(valid);
+      return valid;
     };
 
-    handleHashChange();
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    const initial = syncFromLocation();
+    if (initial && !firstVisitRecorded.current) {
+      firstVisitRecorded.current = true;
+      recordVisit(initial);
+    }
+    window.addEventListener("popstate", syncFromLocation);
+    window.addEventListener("hashchange", syncFromLocation);
+    return () => {
+      window.removeEventListener("popstate", syncFromLocation);
+      window.removeEventListener("hashchange", syncFromLocation);
+    };
   }, []);
+
+  // 화면에 맞는 제목·설명·대표 주소
+  useEffect(() => {
+    const tool = TOOLS.find((t) => t.id === selectedToolId);
+    document.title = tool ? toolTitle(tool.koreanName) : HOME_TITLE;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", tool ? tool.description : HOME_DESCRIPTION);
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute("href", SITE_URL + (tool ? toolPath(tool.id) : "/"));
+  }, [selectedToolId]);
 
   // Keyboard shortcut: / or Ctrl+K to search, Esc to return
   useEffect(() => {
@@ -97,26 +135,21 @@ export default function App() {
   }, [searchQuery, selectedToolId]);
 
   const selectTool = (toolId: string | null) => {
+    const path = toolId ? toolPath(toolId) : "/";
+    if (window.location.pathname !== path) window.history.pushState(null, "", path);
+    setSelectedToolId(toolId);
     if (toolId) {
-      window.location.hash = toolId;
-      setSelectedToolId(toolId);
-      // Track usage count and recency for personalization engine
-      const updated = recordToolUsage(toolId);
-      setUsageMap(updated);
-
-      // Update recent tools list
-      setRecentTools((prev) => {
-        const next = [toolId, ...prev.filter((id) => id !== toolId)].slice(0, 6);
-        try {
-          localStorage.setItem("omnitools_recent", JSON.stringify(next));
-        } catch {}
-        return next;
-      });
+      recordVisit(toolId);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      window.location.hash = "";
-      setSelectedToolId(null);
     }
+  };
+
+  // 검색엔진도 따라갈 수 있는 실제 링크이면서, 일반 클릭은 새로고침 없이 이동합니다.
+  const openLink = (toolId: string | null) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isPlainClick(e)) return;
+    e.preventDefault();
+    selectTool(toolId);
   };
 
   const toggleFavorite = (toolId: string, e?: React.MouseEvent) => {
@@ -189,8 +222,9 @@ export default function App() {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Logo */}
-          <div
-            onClick={() => selectTool(null)}
+          <a
+            href="/"
+            onClick={openLink(null)}
             className="flex items-center gap-3 cursor-pointer group shrink-0"
           >
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
@@ -205,7 +239,7 @@ export default function App() {
               </div>
               <p className="text-[11px] text-slate-500 hidden sm:block">다목적 실용 웹 툴킷 21종</p>
             </div>
-          </div>
+          </a>
 
           {/* Center Search Bar */}
           <div className="flex-1 max-w-xl relative">
@@ -324,21 +358,24 @@ export default function App() {
               <ToolRenderer toolId={currentTool.id} />
             </div>
 
+            <ToolGuide toolId={currentTool.id} />
+
             {/* Google AdSense Unit in Detail View */}
-            <AdSenseBanner format="horizontal" label="스폰서 추천 정보" />
+            <AdSenseBanner format="horizontal" />
 
             {/* Related Tools in same category */}
             {suggestedTools.length > 0 && (
               <div className="pt-6 border-t border-slate-200">
                 <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                   <Zap className="w-4 h-4 text-indigo-600" />
-                  <span>함께 많이 사용하는 관련 도구</span>
+                  <span>같은 분류의 다른 도구</span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {suggestedTools.map((tool) => (
-                    <div
+                    <a
                       key={tool.id}
-                      onClick={() => selectTool(tool.id)}
+                      href={toolPath(tool.id)}
+                      onClick={openLink(tool.id)}
                       className="p-3.5 bg-white border border-slate-200 hover:border-indigo-400 rounded-xl shadow-2xs hover:shadow-xs transition-all cursor-pointer flex items-center gap-3 group"
                     >
                       <div className="w-9 h-9 rounded-lg bg-slate-50 group-hover:bg-indigo-50 text-slate-600 group-hover:text-indigo-600 flex items-center justify-center shrink-0 transition-colors">
@@ -353,7 +390,7 @@ export default function App() {
                         </span>
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 shrink-0" />
-                    </div>
+                    </a>
                   ))}
                 </div>
               </div>
@@ -542,11 +579,6 @@ export default function App() {
                           </div>
 
                           <div className="flex items-center gap-1">
-                            {tool.badge && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/60">
-                                {tool.badge}
-                              </span>
-                            )}
                             <button
                               onClick={(e) => toggleFavorite(tool.id, e)}
                               className="p-1 rounded-md text-slate-300 hover:text-amber-400 transition-colors"
@@ -559,7 +591,9 @@ export default function App() {
 
                         {/* Title & Desc */}
                         <h3 className="font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors flex items-center gap-1.5">
-                          <span>{tool.koreanName}</span>
+                          <a href={toolPath(tool.id)} onClick={openLink(tool.id)}>
+                            {tool.koreanName}
+                          </a>
                         </h3>
                         <span className="text-[11px] font-mono text-slate-400 block mb-2">
                           {tool.name}
@@ -591,6 +625,15 @@ export default function App() {
                 })}
               </div>
             )}
+
+            {!searchQuery && activeCategory === "all" && (
+              <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3 text-sm leading-relaxed text-slate-600">
+                <h1 className="text-base font-bold text-slate-900">{HOME_INTRO.title}</h1>
+                {HOME_INTRO.paragraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </section>
+            )}
           </div>
         )}
       </main>
@@ -604,12 +647,13 @@ export default function App() {
             <span>다목적 올인원 온라인 도구 모음 플랫폼</span>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-            <p className="text-[11px]">
-              클라이언트 보안 우선 (100% 브라우저 로컬 암호화/연산 지원)
-            </p>
-            <a href="/privacy.html" className="text-[11px] font-semibold text-slate-600 hover:underline">
-              개인정보처리방침
-            </a>
+            <p className="text-[11px]">입력한 내용은 브라우저에서 처리됩니다</p>
+            <nav className="flex flex-wrap justify-center gap-4 text-[11px] font-semibold text-slate-600">
+              <a href="/about.html" className="hover:underline">소개</a>
+              <a href="/contact.html" className="hover:underline">문의</a>
+              <a href="/terms.html" className="hover:underline">이용약관</a>
+              <a href="/privacy.html" className="hover:underline">개인정보처리방침</a>
+            </nav>
           </div>
         </div>
       </footer>
