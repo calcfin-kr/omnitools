@@ -111,6 +111,8 @@ export const HashGeneratorTool: React.FC = () => {
       return (a + b) & 0xffffffff;
     }
 
+    // 한글 등도 표준 MD5 값이 나오도록 UTF-8 바이트 단위 문자열로 바꿉니다.
+    string = Array.from(new TextEncoder().encode(string), (b) => String.fromCharCode(b)).join("");
     const n = string.length;
     let state = [1732584193, -271733879, -1732584194, 271733878];
     let i;

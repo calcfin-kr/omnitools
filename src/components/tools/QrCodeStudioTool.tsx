@@ -4,7 +4,7 @@ import { Download, Copy, Check, QrCode, Wifi, Link, AlignLeft, RefreshCw } from 
 
 export const QrCodeStudioTool: React.FC = () => {
   const [mode, setMode] = useState<"url" | "wifi" | "text">("url");
-  const [url, setUrl] = useState("https://ai.studio/build");
+  const [url, setUrl] = useState("https://omnitools.kr/");
   const [text, setText] = useState("안녕하세요! OmniTools QR코드입니다.");
   
   // Wi-Fi details
@@ -26,7 +26,9 @@ export const QrCodeStudioTool: React.FC = () => {
   const getQrPayload = () => {
     if (mode === "url") return url;
     if (mode === "wifi") {
-      return `WIFI:S:${wifiSsid};T:${wifiType};P:${wifiPass};H:${wifiHidden ? "true" : "false"};;`;
+      // Wi-Fi QR 형식의 특수문자(\ ; , : ")는 앞에 \를 붙여야 합니다.
+      const esc = (v: string) => v.replace(/([\\;,:"])/g, "\\$1");
+      return `WIFI:S:${esc(wifiSsid)};T:${wifiType};P:${esc(wifiPass)};H:${wifiHidden ? "true" : "false"};;`;
     }
     return text;
   };

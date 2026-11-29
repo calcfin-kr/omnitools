@@ -9,6 +9,12 @@ interface UnitDef {
   rate: number; // relative to base
 }
 
+// 아주 작은 값이 0으로 보이지 않도록 유효숫자 기준으로 표시합니다.
+const formatNumber = (value: number) =>
+  value !== 0 && Math.abs(value) < 1e-9
+    ? value.toExponential(6)
+    : value.toLocaleString("ko-KR", { maximumSignificantDigits: 12 });
+
 export const UnitConverterTool: React.FC = () => {
   const [unitType, setUnitType] = useState<UnitType>("length");
   const [valFrom, setValFrom] = useState<number>(100);
@@ -100,7 +106,7 @@ export const UnitConverterTool: React.FC = () => {
     const inBase = val * fromRate;
     const inTarget = inBase / toRate;
 
-    return Math.round(inTarget * 1000000) / 1000000;
+    return inTarget;
   };
 
   const convertedResult = convertValue(valFrom, fromUnit, toUnit, unitType);
@@ -186,7 +192,7 @@ export const UnitConverterTool: React.FC = () => {
           <div className="md:col-span-5 space-y-2">
             <label className="block text-xs font-semibold text-slate-600">변환 결과</label>
             <div className="w-full p-3 text-lg font-mono font-bold text-indigo-600 bg-indigo-50/50 border border-indigo-100 rounded-xl truncate select-all">
-              {convertedResult.toLocaleString()}
+              {formatNumber(convertedResult)}
             </div>
             <select
               value={toUnit}
@@ -215,7 +221,7 @@ export const UnitConverterTool: React.FC = () => {
               <div key={item.id} className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
                 <div className="text-[11px] text-slate-400 truncate">{item.name}</div>
                 <div className="text-xs font-mono font-bold text-slate-800 mt-0.5 truncate">
-                  {res.toLocaleString()} <span className="text-[10px] text-slate-500 font-normal">{item.id}</span>
+                  {formatNumber(res)} <span className="text-[10px] text-slate-500 font-normal">{item.id}</span>
                 </div>
               </div>
             );

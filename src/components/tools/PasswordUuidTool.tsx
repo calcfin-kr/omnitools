@@ -76,10 +76,14 @@ export const PasswordUuidTool: React.FC = () => {
     setGeneratedUuids(list);
   };
 
+  // 옵션이 바뀐 값이 반영된 뒤에 다시 생성합니다.
   useEffect(() => {
     generateNewPassword();
+  }, [length, useUpper, useLower, useNumbers, useSymbols, excludeAmbiguous]);
+
+  useEffect(() => {
     generateNewUuids();
-  }, []);
+  }, [uuidCount, uuidHyphen, uuidUpper]);
 
   return (
     <div className="space-y-5">
@@ -164,7 +168,6 @@ export const PasswordUuidTool: React.FC = () => {
                 value={length}
                 onChange={(e) => {
                   setLength(Number(e.target.value));
-                  setTimeout(generateNewPassword, 0);
                 }}
                 className="w-full accent-indigo-600 cursor-pointer"
               />
@@ -177,7 +180,6 @@ export const PasswordUuidTool: React.FC = () => {
                   checked={useUpper}
                   onChange={(e) => {
                     setUseUpper(e.target.checked);
-                    setTimeout(generateNewPassword, 0);
                   }}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
@@ -189,7 +191,6 @@ export const PasswordUuidTool: React.FC = () => {
                   checked={useLower}
                   onChange={(e) => {
                     setUseLower(e.target.checked);
-                    setTimeout(generateNewPassword, 0);
                   }}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
@@ -201,7 +202,6 @@ export const PasswordUuidTool: React.FC = () => {
                   checked={useNumbers}
                   onChange={(e) => {
                     setUseNumbers(e.target.checked);
-                    setTimeout(generateNewPassword, 0);
                   }}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
@@ -213,7 +213,6 @@ export const PasswordUuidTool: React.FC = () => {
                   checked={useSymbols}
                   onChange={(e) => {
                     setUseSymbols(e.target.checked);
-                    setTimeout(generateNewPassword, 0);
                   }}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
@@ -225,7 +224,6 @@ export const PasswordUuidTool: React.FC = () => {
                   checked={excludeAmbiguous}
                   onChange={(e) => {
                     setExcludeAmbiguous(e.target.checked);
-                    setTimeout(generateNewPassword, 0);
                   }}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
@@ -245,7 +243,6 @@ export const PasswordUuidTool: React.FC = () => {
                   value={uuidCount}
                   onChange={(e) => {
                     setUuidCount(Number(e.target.value));
-                    setTimeout(generateNewUuids, 0);
                   }}
                   className="px-2 py-1 bg-slate-50 border border-slate-200 rounded-md focus:outline-none font-semibold text-indigo-600"
                 >
@@ -263,7 +260,6 @@ export const PasswordUuidTool: React.FC = () => {
                   checked={uuidHyphen}
                   onChange={(e) => {
                     setUuidHyphen(e.target.checked);
-                    setTimeout(generateNewUuids, 0);
                   }}
                   className="rounded text-indigo-600"
                 />
@@ -276,7 +272,6 @@ export const PasswordUuidTool: React.FC = () => {
                   checked={uuidUpper}
                   onChange={(e) => {
                     setUuidUpper(e.target.checked);
-                    setTimeout(generateNewUuids, 0);
                   }}
                   className="rounded text-indigo-600"
                 />

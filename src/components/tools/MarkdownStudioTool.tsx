@@ -8,7 +8,7 @@ export const MarkdownStudioTool: React.FC = () => {
 
 ## 주요 기능
 - 실시간 서식 반영
-- 깔끔한 코드 블록 하이라이팅
+- 코드 블록 표시
 - 원클릭 HTML 변환 및 복사
 
 ### 코드 예제
@@ -20,11 +20,9 @@ console.log(message);
 > "단순함이 궁극의 정교함이다." - 레오나르도 다 빈치
 
 ### 지원되는 서식
-| 구분 | 기능 | 상태 |
-| --- | --- | --- |
-| 서식 | 볼드, 이탤릭 | 지원됨 |
-| 목록 | 순서 있는/없는 목록 | 지원됨 |
-| 링크 | [OmniTools 홈](#) | 활성화 |
+- 제목(#, ##, ###), **굵게**, *기울임*
+- 인라인 코드, 코드 블록, 인용문, 글머리 목록
+- [OmniTools 홈](https://omnitools.kr/)
 `);
 
   const [copiedHtml, setCopiedHtml] = useState(false);
@@ -37,11 +35,19 @@ console.log(message);
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
+    // 코드는 먼저 따로 떼어 두어 안의 기호가 서식으로 바뀌지 않게 합니다.
+    const codes: string[] = [];
+    const stash = (snippet: string) => `\u0000${codes.push(snippet) - 1}\u0000`;
+
     // Code blocks
-    html = html.replace(/```([a-z]*)\n([\s\S]*?)```/g, '<pre class="bg-slate-900 text-slate-100 p-3 rounded-lg my-3 overflow-x-auto font-mono text-xs"><code>$2</code></pre>');
+    html = html.replace(/```[^\n]*\r?\n([\s\S]*?)```/g, (_, code) =>
+      stash(`<pre class="bg-slate-900 text-slate-100 p-3 rounded-lg my-3 overflow-x-auto font-mono text-xs"><code>${code}</code></pre>`)
+    );
 
     // Inline code
-    html = html.replace(/`([^`]+)`/g, '<code class="bg-slate-100 text-pink-600 px-1.5 py-0.5 rounded font-mono text-xs">$1</code>');
+    html = html.replace(/`([^`\n]+)`/g, (_, code) =>
+      stash(`<code class="bg-slate-100 text-pink-600 px-1.5 py-0.5 rounded font-mono text-xs">${code}</code>`)
+    );
 
     // Headers
     html = html.replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-slate-800 mt-4 mb-2">$1</h3>');
@@ -49,14 +55,18 @@ console.log(message);
     html = html.replace(/^# (.*$)/gim, '<h1 class="text-xl font-bold text-slate-900 mt-2 mb-3 pb-1 border-b-2 border-indigo-200">$1</h1>');
 
     // Blockquotes
-    html = html.replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-indigo-500 pl-3 py-1 my-2 text-slate-600 italic bg-indigo-50/40 rounded-r">$1</blockquote>');
+    html = html.replace(/^&gt; (.*$)/gim, '<blockquote class="border-l-4 border-indigo-500 pl-3 py-1 my-2 text-slate-600 italic bg-indigo-50/40 rounded-r">$1</blockquote>');
 
     // Bold & Italic
     html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
     html = html.replace(/\*([^*]+)\*/g, '<em class="italic text-slate-800">$1</em>');
 
-    // Links
-    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-indigo-600 hover:underline font-medium" target="_blank" rel="noreferrer">$1</a>');
+    // Links: http(s), mailto, 상대 경로, #앵커만 링크로 만듭니다.
+    html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, href) =>
+      /^(https?:\/\/|mailto:|\/|#)/i.test(href)
+        ? `<a href="${href.replace(/"/g, "&quot;")}" class="text-indigo-600 hover:underline font-medium" target="_blank" rel="noreferrer">${label}</a>`
+        : match
+    );
 
     // Unordered lists
     html = html.replace(/^\- (.*$)/gim, '<li class="ml-4 list-disc my-0.5 text-slate-700">$1</li>');
@@ -64,7 +74,7 @@ console.log(message);
     // Line breaks
     html = html.replace(/\n\n/g, '<p class="my-2 text-slate-700 leading-relaxed"></p>');
 
-    return html;
+    return html.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[Number(i)] ?? "");
   };
 
   const htmlOutput = parseMarkdownToHtml(markdown);

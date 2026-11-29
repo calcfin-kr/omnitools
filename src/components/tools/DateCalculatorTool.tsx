@@ -5,13 +5,17 @@ export const DateCalculatorTool: React.FC = () => {
   const [tab, setTab] = useState<"dday" | "diff" | "age">("dday");
 
   // D-Day state
-  const todayStr = new Date().toISOString().split("T")[0];
-  const [targetDate, setTargetDate] = useState<string>("2026-12-31");
+  // 접속한 기기의 현지 날짜 (UTC 기준이면 한국에서 오전 9시 전에 어제 날짜가 됩니다)
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const yearEnd = `${now.getFullYear()}-12-31`;
+  const [targetDate, setTargetDate] = useState<string>(yearEnd);
   const [eventName, setEventName] = useState<string>("올해의 마지막 날");
 
   // Date Diff state
   const [startDate, setStartDate] = useState<string>(todayStr);
-  const [endDate, setEndDate] = useState<string>("2026-10-01");
+  const [endDate, setEndDate] = useState<string>(yearEnd);
 
   // Age state
   const [birthDate, setBirthDate] = useState<string>("2000-01-01");
@@ -20,7 +24,7 @@ export const DateCalculatorTool: React.FC = () => {
   const computeDDay = () => {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
-    const target = new Date(targetDate);
+    const target = new Date(`${targetDate}T00:00:00`);
     target.setHours(0, 0, 0, 0);
 
     const diffTime = target.getTime() - now.getTime();
