@@ -44,13 +44,6 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "포모도로 집중 타이머, 정밀 스톱워치, 랜덤 제비뽑기 추첨",
     popularTags: ["타이머", "포모도로", "스톱워치", "랜덤추첨", "주사위"],
   },
-  {
-    id: "ai",
-    name: "AI 인공지능",
-    iconName: "Sparkles",
-    description: "AI 맞춤법/문맥 교정, 핵심 요약, 번역, AI 정규식 자동 생성",
-    popularTags: ["ai교정", "정규표현식", "요약", "번역", "gemini"],
-  },
 ];
 
 export const TOOLS: ToolDefinition[] = [
@@ -263,27 +256,5 @@ export const TOOLS: ToolDefinition[] = [
     category: "productivity",
     iconName: "Dices",
     tags: ["제비뽑기", "랜덤추첨", "룰렛", "추첨기", "주사위", "동전던지기"],
-  },
-
-  // AI 스마트 도구
-  {
-    id: "ai-assistant",
-    name: "AI Text & Grammar Assistant",
-    koreanName: "AI 문장 교정 & 맞춤법 & 번역기",
-    description: "Gemini AI 기반 맞춤법/문맥 교정, 비즈니스/친절 톤 변환, 3줄 핵심 요약, 자연스러운 번역",
-    category: "ai",
-    iconName: "Sparkles",
-    badge: "AI",
-    tags: ["ai", "맞춤법", "문장교정", "번역", "요약", "제미나이", "gemini"],
-  },
-  {
-    id: "ai-regex",
-    name: "AI Regex Generator & Tester",
-    koreanName: "AI 정규식 생성기 & 테스터",
-    description: "자연어로 원하는 매칭 규칙을 적으면 정규표현식을 즉시 생성하고 테스트 문자열로 검증",
-    category: "ai",
-    iconName: "Regex",
-    badge: "AI",
-    tags: ["정규식", "regex", "정규표현식", "ai생성", "패턴매칭"],
   },
 ];
