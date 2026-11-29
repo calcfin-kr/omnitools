@@ -157,7 +157,7 @@ export function getPersonalizedRecommendations(
       if (t) {
         recommended.push({
           tool: t,
-          reason: "새로 오신 분들이 가장 먼저 만족한 추천 도구",
+          reason: "처음 방문하셨다면 이 도구부터",
           score: 100,
           badgeType: "trending",
         });
@@ -209,7 +209,7 @@ export function getPersonalizedRecommendations(
       if (score > 10) {
         recommended.push({
           tool,
-          reason: reason || "당신의 작업 패턴에 맞춘 추천 도구",
+          reason: reason || "함께 살펴볼 도구",
           score,
           badgeType,
         });
@@ -227,7 +227,7 @@ export function getPersonalizedRecommendations(
         .forEach((fallbackTool) => {
           recommended.push({
             tool: fallbackTool,
-            reason: "플랫폼 인기 유틸리티 도구",
+            reason: "함께 살펴볼 도구",
             score: 50,
             badgeType: "trending",
           });
