@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Sparkles, Info, ShieldCheck } from "lucide-react";
+import { Info, ShieldCheck } from "lucide-react";
 
 interface AdSenseBannerProps {
   slotId?: string;
@@ -9,7 +9,7 @@ interface AdSenseBannerProps {
 }
 
 export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
-  slotId = "1234567890",
+  slotId,
   format = "horizontal",
   className = "",
   label = "스폰서 광고",
@@ -17,8 +17,8 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
   const adRef = useRef<HTMLDivElement | null>(null);
   const adsenseClientId =
     (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-      ?.VITE_ADSENSE_CLIENT_ID || "";
-  const isAdSenseConfigured = Boolean(adsenseClientId && adsenseClientId.startsWith("ca-pub-"));
+      ?.VITE_ADSENSE_CLIENT_ID || "ca-pub-9570087715213390";
+  const isAdSenseConfigured = Boolean(slotId && adsenseClientId.startsWith("ca-pub-"));
 
   useEffect(() => {
     if (isAdSenseConfigured && window) {
@@ -42,6 +42,9 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
     }
   }, [isAdSenseConfigured, adsenseClientId]);
 
+  // 광고 단위(슬롯) ID가 없으면 빈 광고 상자를 표시하지 않습니다.
+  if (!isAdSenseConfigured) return null;
+
   return (
     <div className={`w-full my-6 select-none ${className}`}>
       {/* Top Header Badge required by Google AdSense policy */}
@@ -56,47 +59,17 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
         </span>
       </div>
 
-      {isAdSenseConfigured ? (
-        /* Real Google AdSense Unit */
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 min-h-[90px] flex items-center justify-center">
-          <ins
-            className="adsbygoogle"
-            style={{ display: "block", textAlign: "center" }}
-            data-ad-client={adsenseClientId}
-            data-ad-slot={slotId}
-            data-ad-format={format === "horizontal" ? "horizontal" : "auto"}
-            data-full-width-responsive="true"
-          />
-        </div>
-      ) : (
-        /* Professional AdSense Integration Preview Box (Complies with layout flow) */
-        <div className="relative overflow-hidden rounded-xl border border-dashed border-slate-300 bg-gradient-to-r from-slate-50 via-slate-100/60 to-slate-50 p-4 text-center">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 max-w-2xl mx-auto py-1">
-            <div className="flex items-center gap-3 text-left">
-              <div className="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <span>Google AdSense 광고 영역</span>
-                  <span className="px-1.5 py-0.2 text-[9px] rounded bg-indigo-100 text-indigo-700 font-mono font-medium">
-                    {format.toUpperCase()}
-                  </span>
-                </h4>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  VITE_ADSENSE_CLIENT_ID (ca-pub-XXXXX) 환경변수 설정 시 실제 타깃 광고가 게재됩니다.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[10px] text-slate-400 font-mono bg-white px-2 py-1 rounded border border-slate-200 shadow-2xs">
-                반응형 광고 규격 대응
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Real Google AdSense Unit */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 min-h-[90px] flex items-center justify-center">
+        <ins
+          className="adsbygoogle"
+          style={{ display: "block", textAlign: "center" }}
+          data-ad-client={adsenseClientId}
+          data-ad-slot={slotId}
+          data-ad-format={format === "horizontal" ? "horizontal" : "auto"}
+          data-full-width-responsive="true"
+        />
+      </div>
     </div>
   );
 };
