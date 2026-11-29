@@ -97,7 +97,6 @@ export function getPersonalizedRecommendations(
     developer: 0,
     math: 0,
     productivity: 0,
-    ai: 0,
   };
 
   // Count visits per category
@@ -152,7 +151,7 @@ export function getPersonalizedRecommendations(
 
   if (totalVisits === 0) {
     // Brand new user: Curated starter onboarding recommendation
-    const onboardingIds = ["text-counter", "json-formatter", "qr-studio", "ai-assistant", "csv-json-converter"];
+    const onboardingIds = ["text-counter", "json-formatter", "qr-studio", "csv-json-converter"];
     onboardingIds.forEach((id) => {
       const t = toolMap.get(id);
       if (t) {
@@ -197,7 +196,6 @@ export function getPersonalizedRecommendations(
 
       // Special badges
       if (tool.badge === "HOT") score += 10;
-      if (tool.category === "ai") score += 15;
 
       // Check if user has favorited something in this category
       const hasFavInCat = favorites.some((favId) => toolMap.get(favId)?.category === tool.category);

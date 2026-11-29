@@ -37,15 +37,18 @@ export default function App() {
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem("omnitools_favorites");
-      return saved ? JSON.parse(saved) : ["text-counter", "json-formatter", "ai-assistant", "qr-studio", "csv-json-converter"];
+      const list: string[] = saved ? JSON.parse(saved) : ["text-counter", "json-formatter", "qr-studio", "csv-json-converter"];
+      // 삭제된 도구의 저장 항목은 제외
+      return list.filter((id) => TOOLS.some((t) => t.id === id));
     } catch {
-      return ["text-counter", "json-formatter", "ai-assistant", "qr-studio", "csv-json-converter"];
+      return ["text-counter", "json-formatter", "qr-studio", "csv-json-converter"];
     }
   });
   const [recentTools, setRecentTools] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem("omnitools_recent");
-      return saved ? JSON.parse(saved) : [];
+      const list: string[] = saved ? JSON.parse(saved) : [];
+      return list.filter((id) => TOOLS.some((t) => t.id === id));
     } catch {
       return [];
     }
@@ -200,7 +203,7 @@ export default function App() {
                   온라인 도구함
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 hidden sm:block">다목적 실용 웹 툴킷 23종</p>
+              <p className="text-[11px] text-slate-500 hidden sm:block">다목적 실용 웹 툴킷 21종</p>
             </div>
           </div>
 
@@ -298,12 +301,6 @@ export default function App() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h1 className="text-xl font-bold text-slate-900">{currentTool.koreanName}</h1>
                     <span className="text-xs font-mono text-slate-400">({currentTool.name})</span>
-                    {(currentTool.category === "ai" || currentTool.badge === "AI") && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
-                        <Sparkles className="w-3 h-3" />
-                        Gemini AI 연동
-                      </span>
-                    )}
                   </div>
                   <p className="text-xs text-slate-500 mt-1">{currentTool.description}</p>
                 </div>
@@ -529,7 +526,6 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {filteredTools.map((tool) => {
                   const isFav = favorites.includes(tool.id);
-                  const isAiTool = tool.category === "ai" || tool.badge === "AI";
                   const usageCount = usageMap[tool.id]?.count || 0;
 
                   return (
@@ -546,12 +542,7 @@ export default function App() {
                           </div>
 
                           <div className="flex items-center gap-1">
-                            {isAiTool && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200/60">
-                                AI
-                              </span>
-                            )}
-                            {tool.badge && tool.badge !== "AI" && (
+                            {tool.badge && (
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/60">
                                 {tool.badge}
                               </span>
@@ -613,7 +604,7 @@ export default function App() {
             <span>다목적 올인원 온라인 도구 모음 플랫폼</span>
           </div>
           <p className="text-[11px]">
-            클라이언트 보안 우선 (100% 브라우저 로컬 암호화/연산 지원) &amp; Gemini 3.8 Flash 연동
+            클라이언트 보안 우선 (100% 브라우저 로컬 암호화/연산 지원)
           </p>
         </div>
       </footer>
