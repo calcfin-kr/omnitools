@@ -5,8 +5,7 @@ export type ToolCategory =
   | "media"         // 이미지 & 디자인
   | "developer"     // 개발자 & 데이터
   | "math"          // 수학 & 단위 계산
-  | "productivity"  // 생산성 & 시간
-  | "ai";           // AI 인공지능
+  | "productivity"; // 생산성 & 시간
 
 export interface ToolDefinition {
   id: string;
@@ -15,7 +14,7 @@ export interface ToolDefinition {
   description: string;
   category: ToolCategory;
   iconName: string;
-  badge?: "HOT" | "NEW" | "AI" | "PRO";
+  badge?: "HOT" | "NEW" | "PRO";
   tags: string[];
 }
 
