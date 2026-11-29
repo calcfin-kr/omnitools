@@ -603,9 +603,14 @@ export default function App() {
             <span>—</span>
             <span>다목적 올인원 온라인 도구 모음 플랫폼</span>
           </div>
-          <p className="text-[11px]">
-            클라이언트 보안 우선 (100% 브라우저 로컬 암호화/연산 지원)
-          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+            <p className="text-[11px]">
+              클라이언트 보안 우선 (100% 브라우저 로컬 암호화/연산 지원)
+            </p>
+            <a href="/privacy.html" className="text-[11px] font-semibold text-slate-600 hover:underline">
+              개인정보처리방침
+            </a>
+          </div>
         </div>
       </footer>
     </div>
