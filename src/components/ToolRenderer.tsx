@@ -20,8 +20,6 @@ import { PercentageCalcTool } from "./tools/PercentageCalcTool";
 import { TimezoneClockTool } from "./tools/TimezoneClockTool";
 import { TimerStopwatchTool } from "./tools/TimerStopwatchTool";
 import { RandomPickerTool } from "./tools/RandomPickerTool";
-import { AiAssistantTool } from "./tools/AiAssistantTool";
-import { AiRegexTool } from "./tools/AiRegexTool";
 
 interface ToolRendererProps {
   toolId: string;
@@ -71,10 +69,6 @@ export const ToolRenderer: React.FC<ToolRendererProps> = ({ toolId }) => {
       return <TimerStopwatchTool />;
     case "random-picker":
       return <RandomPickerTool />;
-    case "ai-assistant":
-      return <AiAssistantTool />;
-    case "ai-regex":
-      return <AiRegexTool />;
     default:
       return <div className="p-8 text-center text-slate-500">도구를 선택해주세요.</div>;
   }
