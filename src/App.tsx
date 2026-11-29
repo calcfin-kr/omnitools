@@ -12,6 +12,7 @@ import {
 import { PersonalizedRecommendationSection } from "./components/recommendations/PersonalizedRecommendationSection";
 import { CategoryOverview } from "./components/common/CategoryOverview";
 import { AdSenseBanner } from "./components/common/AdSenseBanner";
+import { SiteNav } from "./components/common/SiteNav";
 import { ToolGuide } from "./components/common/ToolGuide";
 import { HOME_INTRO } from "./data/guides";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL, isPlainClick, toolIdFromPath, toolPath, toolTitle } from "./utils/routes";
@@ -220,6 +221,11 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
       {/* Top Navigation Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-2xs">
+        <div className="border-b border-slate-100 bg-slate-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex justify-end">
+            <SiteNav />
+          </div>
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Logo */}
           <a
@@ -648,12 +654,7 @@ export default function App() {
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
             <p className="text-[11px]">입력한 내용은 브라우저에서 처리됩니다</p>
-            <nav className="flex flex-wrap justify-center gap-4 text-[11px] font-semibold text-slate-600">
-              <a href="/about.html" className="hover:underline">소개</a>
-              <a href="/contact.html" className="hover:underline">문의</a>
-              <a href="/terms.html" className="hover:underline">이용약관</a>
-              <a href="/privacy.html" className="hover:underline">개인정보처리방침</a>
-            </nav>
+            <SiteNav className="justify-center" />
           </div>
         </div>
       </footer>

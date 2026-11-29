@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { CATEGORIES, TOOLS } from "./src/data/toolsList";
 import { GUIDES, HOME_INTRO } from "./src/data/guides";
-import { HOME_DESCRIPTION, SITE_URL, toolPath, toolTitle } from "./src/utils/routes";
+import { HOME_DESCRIPTION, SITE_URL, toolPath, toolTitle, SITE_PAGES } from "./src/utils/routes";
 
 const STATIC_PAGES = ["about.html", "contact.html", "terms.html", "privacy.html"];
 
@@ -18,10 +18,12 @@ const toolLinks = (ids = TOOLS.map((t) => t.id)) =>
     .map((t) => `<li><a class="text-indigo-600" href="${toolPath(t.id)}">${esc(t.koreanName)}</a> - ${esc(t.description)}</li>`)
     .join("")}</ul>`;
 
-const footer = `<nav class="flex flex-wrap gap-4 pt-6 pb-24"><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a></nav>`;
+const nav = `<nav aria-label="사이트 메뉴" class="flex flex-wrap gap-4">${SITE_PAGES.map((p) => `<a href="${p.href}">${p.label}</a>`).join("")}</nav>`;
 
 const wrap = (body: string) =>
-  `<main class="max-w-3xl mx-auto px-4 py-6 space-y-4 text-sm leading-relaxed">${body}${footer}</main>`;
+  `<header class="max-w-3xl mx-auto px-4 pt-4 flex flex-wrap justify-between gap-3"><a class="font-bold" href="/">OmniTools</a>${nav}</header>` +
+  `<main class="max-w-3xl mx-auto px-4 py-6 space-y-4 text-sm leading-relaxed">${body}</main>` +
+  `<footer class="max-w-3xl mx-auto px-4 pt-6 pb-24">${nav}</footer>`;
 
 const homeBody = () =>
   wrap(

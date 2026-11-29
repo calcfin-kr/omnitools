@@ -12,3 +12,10 @@ export const toolIdFromPath = (pathname: string) =>
 // 새 탭 열기 등 보조 클릭은 브라우저 기본 동작에 맡깁니다.
 export const isPlainClick = (e: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }) =>
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+export const SITE_PAGES = [
+  { href: "/about.html", label: "소개" },
+  { href: "/contact.html", label: "문의" },
+  { href: "/terms.html", label: "이용약관" },
+  { href: "/privacy.html", label: "개인정보처리방침" },
+];
