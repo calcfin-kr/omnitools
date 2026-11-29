@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { parseCsv, toTypedValue } from "../../utils/csv";
 import { ArrowRightLeft, Download, Copy, Check, FileSpreadsheet, UploadCloud, AlertCircle } from "lucide-react";
 
 export const CsvJsonConverterTool: React.FC = () => {
@@ -26,103 +27,72 @@ export const CsvJsonConverterTool: React.FC = () => {
   );
 
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
+  type Conversion = { outputText: string; previewRows: any[]; total: number; error: string | null };
 
   // Convert CSV to JSON
-  const convertCsvToJson = (): { jsonStr: string; previewRows: any[] } => {
+  const convertCsvToJson = (): Conversion => {
     try {
-      setError(null);
-      const lines = inputCsv
-        .trim()
-        .split(/\r\n|\n|\r/)
-        .filter((l) => l.length > 0);
+      const rows = parseCsv(inputCsv, delimiter);
+      if (rows.length === 0) return { outputText: "[]", previewRows: [], total: 0, error: null };
 
-      if (lines.length === 0) return { jsonStr: "[]", previewRows: [] };
-
-      // Helper to parse line respecting quotes
-      const parseCsvLine = (line: string, delim: string) => {
-        const regex = new RegExp(`(?:${delim}|^)(?:"([^"]*)"|([^"${delim}]*))`, "g");
-        const row: string[] = [];
-        let match;
-        while ((match = regex.exec(line)) !== null) {
-          let val = match[1] !== undefined ? match[1] : match[2];
-          row.push(val !== undefined ? val.trim() : "");
-        }
-        return row;
-      };
-
-      const headers = hasHeader
-        ? parseCsvLine(lines[0], delimiter)
-        : lines[0].split(delimiter).map((_, i) => `column_${i + 1}`);
-
-      const dataLines = hasHeader ? lines.slice(1) : lines;
-      const result: any[] = [];
-
-      for (const line of dataLines) {
-        const values = parseCsvLine(line, delimiter);
-        const obj: Record<string, any> = {};
-        headers.forEach((h, idx) => {
-          const raw = values[idx] || "";
-          if (raw.toLowerCase() === "true") obj[h] = true;
-          else if (raw.toLowerCase() === "false") obj[h] = false;
-          else if (raw !== "" && !isNaN(Number(raw))) obj[h] = Number(raw);
-          else obj[h] = raw;
-        });
-        result.push(obj);
-      }
+      const width = rows.reduce((max, r) => Math.max(max, r.length), 0);
+      const headers = hasHeader ? rows[0] : Array.from({ length: width }, (_, i) => `column_${i + 1}`);
+      const dataRows = hasHeader ? rows.slice(1) : rows;
+      const result = dataRows.map((values) =>
+        Object.fromEntries(headers.map((h, idx) => [h, toTypedValue(values[idx] ?? "")]))
+      );
 
       return {
-        jsonStr: JSON.stringify(result, null, 2),
+        outputText: JSON.stringify(result, null, 2),
         previewRows: result.slice(0, 10),
+        total: result.length,
+        error: null,
       };
     } catch (err: any) {
-      setError(err.message || "CSV 파싱 중 오류가 발생했습니다.");
-      return { jsonStr: "[]", previewRows: [] };
+      return { outputText: "", previewRows: [], total: 0, error: err.message || "CSV 파싱 중 오류가 발생했습니다." };
     }
   };
 
   // Convert JSON to CSV
-  const convertJsonToCsv = (): { csvStr: string; previewRows: any[] } => {
+  const convertJsonToCsv = (): Conversion => {
     try {
-      setError(null);
       const parsed = JSON.parse(inputJson);
-      const arr = Array.isArray(parsed) ? parsed : [parsed];
-
-      if (arr.length === 0) return { csvStr: "", previewRows: [] };
+      const arr: any[] = Array.isArray(parsed) ? parsed : [parsed];
+      if (arr.some((item) => !item || typeof item !== "object" || Array.isArray(item))) throw new Error();
+      if (arr.length === 0) return { outputText: "", previewRows: [], total: 0, error: null };
 
       // Extract all unique keys
-      const keys = Array.from(
-        new Set(arr.flatMap((item) => (item && typeof item === "object" ? Object.keys(item) : [])))
+      const keys = Array.from(new Set(arr.flatMap((item) => Object.keys(item))));
+
+      const quote = (v: string) => `"${v.replace(/"/g, '""')}"`;
+      const headerLine = keys.map(quote).join(delimiter);
+      const dataRows = arr.map((item) =>
+        keys
+          .map((k) => {
+            const val = item[k];
+            return quote(
+              val === null || val === undefined ? "" : typeof val === "object" ? JSON.stringify(val) : String(val)
+            );
+          })
+          .join(delimiter)
       );
 
-      const headerLine = keys.map((k) => `"${k.replace(/"/g, '""')}"`).join(delimiter);
-      const dataRows = arr.map((item) => {
-        return keys
-          .map((k) => {
-            const val = item ? item[k] : "";
-            const strVal = val === null || val === undefined ? "" : typeof val === "object" ? JSON.stringify(val) : String(val);
-            return `"${strVal.replace(/"/g, '""')}"`;
-          })
-          .join(delimiter);
-      });
-
-      const csvResult = [headerLine, ...dataRows].join("\n");
-      return { csvStr: csvResult, previewRows: arr.slice(0, 10) };
-    } catch (err: any) {
-      setError("유효한 JSON 배열 형식을 입력해주세요.");
-      return { csvStr: "", previewRows: [] };
+      return {
+        outputText: [headerLine, ...dataRows].join("\n"),
+        previewRows: arr.slice(0, 10),
+        total: arr.length,
+        error: null,
+      };
+    } catch {
+      return { outputText: "", previewRows: [], total: 0, error: "객체로 이루어진 올바른 JSON 배열을 입력해주세요." };
     }
   };
 
-  const { outputText, previewRows } = useMemo(() => {
-    if (direction === "csv2json") {
-      const res = convertCsvToJson();
-      return { outputText: res.jsonStr, previewRows: res.previewRows };
-    } else {
-      const res = convertJsonToCsv();
-      return { outputText: res.csvStr, previewRows: res.previewRows };
-    }
-  }, [direction, inputCsv, inputJson, delimiter, hasHeader]);
+  const { outputText, previewRows, total, error } = useMemo(
+    () => (direction === "csv2json" ? convertCsvToJson() : convertJsonToCsv()),
+    [direction, inputCsv, inputJson, delimiter, hasHeader]
+  );
 
   const handleCopy = () => {
     navigator.clipboard.writeText(outputText);
@@ -133,7 +103,9 @@ export const CsvJsonConverterTool: React.FC = () => {
   const handleDownload = () => {
     const ext = direction === "csv2json" ? "json" : "csv";
     const mime = direction === "csv2json" ? "application/json" : "text/csv;charset=utf-8;";
-    const blob = new Blob([outputText], { type: mime });
+    // CSV에는 BOM을 붙여 엑셀에서 한글이 깨지지 않게 합니다.
+    const bom = ext === "csv" ? "\uFEFF" : "";
+    const blob = new Blob([bom + outputText], { type: mime });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -147,7 +119,7 @@ export const CsvJsonConverterTool: React.FC = () => {
 
     const reader = new FileReader();
     reader.onload = (event) => {
-      const content = event.target?.result as string;
+      const content = (event.target?.result as string).replace(/^\uFEFF/, "");
       if (file.name.endsWith(".json")) {
         setDirection("json2csv");
         setInputJson(content);
@@ -313,7 +285,7 @@ export const CsvJsonConverterTool: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-700">데이터 표 미리보기 (상위 10개 행)</span>
-            <span className="text-[11px] text-slate-400">총 {previewRows.length}개 객체 파싱됨</span>
+            <span className="text-[11px] text-slate-400">총 {total}개 객체 변환됨</span>
           </div>
 
           <div className="overflow-x-auto border border-slate-200 rounded-lg">

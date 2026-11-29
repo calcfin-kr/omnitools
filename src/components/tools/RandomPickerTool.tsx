@@ -1,6 +1,23 @@
 import React, { useState } from "react";
 import { Dices, Trophy, Coins, Sparkles, RefreshCw } from "lucide-react";
 
+// 모든 순서가 같은 확률로 나오는 Fisher-Yates 섞기
+const randomInt = (max: number) => {
+  const limit = 0x100000000 - (0x100000000 % max);
+  const buf = new Uint32Array(1);
+  do crypto.getRandomValues(buf);
+  while (buf[0] >= limit);
+  return buf[0] % max;
+};
+const shuffle = <T,>(list: T[]) => {
+  const result = [...list];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
 export const RandomPickerTool: React.FC = () => {
   const [tab, setTab] = useState<"list" | "dice" | "coin">("list");
 
@@ -31,7 +48,7 @@ export const RandomPickerTool: React.FC = () => {
     let count = 0;
     const interval = setInterval(() => {
       // shuffle preview
-      const shuffled = [...items].sort(() => 0.5 - Math.random());
+      const shuffled = shuffle(items);
       setWinners(shuffled.slice(0, Math.min(pickCount, items.length)));
       count++;
       if (count > 10) {

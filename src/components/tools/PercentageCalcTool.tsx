@@ -172,6 +172,12 @@ export const PercentageCalcTool: React.FC = () => {
                 {vatResult.vat.toLocaleString()}원
               </span>
             </div>
+            <div className="col-span-2 p-2.5 bg-slate-50 border border-slate-100 rounded-lg">
+              <span className="text-slate-400 block text-[11px]">합계금액</span>
+              <span className="font-mono font-bold text-slate-800 text-sm">
+                {vatResult.total.toLocaleString()}원
+              </span>
+            </div>
           </div>
         </div>
 

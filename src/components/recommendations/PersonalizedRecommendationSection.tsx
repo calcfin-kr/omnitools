@@ -52,13 +52,13 @@ export const PersonalizedRecommendationSection: React.FC<PersonalizedRecommendat
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-slate-900">개인 맞춤 도구 추천 &amp; 취향 분석</h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
-                스마트 알고리즘
+                이용 기록 기반
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
               {totalVisits > 0
                 ? `총 ${totalVisits}회의 도구 이용 기록 및 관심 카테고리를 분석한 맞춤 결과입니다.`
-                : "도구를 사용할수록 회원님의 작업 스타일에 맞는 유용한 도구를 정밀하게 추천해 드립니다."}
+                : "도구를 사용할수록 회원님의 작업 스타일에 맞는 도구를 추천해 드립니다."}
             </p>
           </div>
         </div>
@@ -154,7 +154,7 @@ export const PersonalizedRecommendationSection: React.FC<PersonalizedRecommendat
                             ? "취향 맞춤"
                             : badgeType === "co_usage"
                             ? "연계 추천"
-                            : "인기 추천"}
+                            : "추천"}
                         </span>
                         <button
                           onClick={(e) => onToggleFavorite(tool.id, e)}

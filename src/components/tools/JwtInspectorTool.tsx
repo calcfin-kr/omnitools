@@ -108,7 +108,7 @@ export const JwtInspectorTool: React.FC = () => {
                     </span>
                   ) : (
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
-                      유효함 (Active)
+                      만료 전 (서명 미검증)
                     </span>
                   )
                 ) : (
