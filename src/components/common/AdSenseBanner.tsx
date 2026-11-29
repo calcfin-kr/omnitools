@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Info, ShieldCheck } from "lucide-react";
+import { Info } from "lucide-react";
 
 interface AdSenseBannerProps {
   slotId?: string;
@@ -12,7 +12,7 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
   slotId,
   format = "horizontal",
   className = "",
-  label = "스폰서 광고",
+  label = "광고",
 }) => {
   const adRef = useRef<HTMLDivElement | null>(null);
   const adsenseClientId =
@@ -52,10 +52,6 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
         <span className="font-semibold uppercase tracking-wider flex items-center gap-1 text-slate-400">
           <Info className="w-2.5 h-2.5" />
           <span>{label}</span>
-        </span>
-        <span className="text-[10px] text-slate-400 flex items-center gap-0.5">
-          <ShieldCheck className="w-2.5 h-2.5 text-slate-400" />
-          <span>Google AdSense</span>
         </span>
       </div>
 
