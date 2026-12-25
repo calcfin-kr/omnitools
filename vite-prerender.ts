@@ -7,6 +7,14 @@ import { HOME_DESCRIPTION, SITE_URL, toolPath, toolTitle, SITE_PAGES } from "./s
 
 const STATIC_PAGES = ["about.html", "contact.html", "terms.html", "privacy.html"];
 
+// public/guide/<글 주소>/index.html 을 추가하면 사이트맵에 자동으로 들어갑니다.
+const guidePaths = () =>
+  fs
+    .readdirSync(path.resolve("public/guide"), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => `/guide/${d.name}/`)
+    .sort();
+
 const esc = (v: string) =>
   v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -82,7 +90,7 @@ export function prerender(): Plugin {
       }
       fs.writeFileSync(indexFile, setBody(template, homeBody()));
 
-      const urls = ["/", ...TOOLS.map((t) => toolPath(t.id)), ...STATIC_PAGES.map((p) => `/${p}`)];
+      const urls = ["/", ...TOOLS.map((t) => toolPath(t.id)), "/guide/", ...guidePaths(), ...STATIC_PAGES.map((p) => `/${p}`)];
       fs.writeFileSync(
         path.join(outDir, "sitemap.xml"),
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

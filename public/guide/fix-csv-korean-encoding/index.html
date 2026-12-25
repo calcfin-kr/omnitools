@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>엑셀에서 CSV 한글이 깨질 때: 원인과 세 가지 해결 방법 - OmniTools</title>
+  <meta name="description" content="CSV를 엑셀로 열 때 한글이 깨지는 이유와 해결 방법, 0으로 시작하는 전화번호가 사라지는 문제까지 정리했습니다." />
+  <link rel="canonical" href="https://omnitools.kr/guide/fix-csv-korean-encoding/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="엑셀에서 CSV 한글이 깨질 때: 원인과 세 가지 해결 방법" />
+  <meta property="og:description" content="CSV를 엑셀로 열 때 한글이 깨지는 이유와 해결 방법, 0으로 시작하는 전화번호가 사라지는 문제까지 정리했습니다." />
+  <meta property="og:url" content="https://omnitools.kr/guide/fix-csv-korean-encoding/" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"엑셀에서 CSV 한글이 깨질 때: 원인과 세 가지 해결 방법","datePublished":"2026-12-26","dateModified":"2026-12-26","author":{"@type":"Organization","name":"OmniTools"},"mainEntityOfPage":"https://omnitools.kr/guide/fix-csv-korean-encoding/"}</script>
+  <meta name="google-adsense-account" content="ca-pub-9570087715213390" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9570087715213390" crossorigin="anonymous"></script>
+  <style>
+    body { margin: 0; background: #f8fafc; color: #334155; font: 15px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { color: #0f172a; font-size: 26px; margin: 16px 0 4px; }
+    h2 { color: #0f172a; font-size: 18px; margin: 32px 0 8px; }
+    a { color: #4f46e5; }
+    li { margin: 4px 0; }
+    .date { color: #64748b; font-size: 13px; }
+    .site-header { background: #fff; border-bottom: 1px solid #e2e8f0; }
+    .site-footer { background: #fff; border-top: 1px solid #e2e8f0; padding: 24px 20px 96px; font-size: 13px; color: #64748b; }
+    .bar { max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+    .site-header .bar { padding: 14px 20px; }
+    .logo { color: #0f172a; font-size: 18px; font-weight: 800; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    nav a { color: #475569; font-size: 13px; font-weight: 600; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    nav a[aria-current="page"] { color: #4f46e5; }
+    .wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { color: #0f172a; background: #f1f5f9; }
+    .box { margin: 24px 0; padding: 14px 18px; border-left: 4px solid #4f46e5; background: #eef2ff; }
+    .posts { list-style: none; padding: 0; }
+    .posts li { margin: 0; padding: 16px 0; border-bottom: 1px solid #e2e8f0; }
+    .posts a { font-size: 17px; font-weight: 700; text-decoration: none; }
+    .posts p { margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+<header class="site-header"><div class="bar"><a class="logo" href="/">OmniTools</a><nav aria-label="사이트 메뉴"><a href="/guide/" aria-current="page">가이드</a><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a></nav></div></header>
+<main>
+<p><a href="/guide/">가이드 전체 보기</a></p>
+<h1>엑셀에서 CSV 한글이 깨질 때: 원인과 세 가지 해결 방법</h1>
+<p class="date">작성일 2026-12-26</p>
+<p>쇼핑몰이나 설문 서비스에서 내려받은 CSV를 엑셀로 열었더니 한글이 "媛"이나 "ì•ˆ" 같은 글자로 보일 때가 있습니다. 파일이 손상된 것은 아닙니다. 저장할 때와 열 때 사용한 문자 규칙이 달라서 생기는 문제이고, 여는 방법만 바꾸면 해결됩니다.</p>
+<h2>왜 깨질까</h2>
+<p>CSV는 값을 쉼표로 나눈 단순한 텍스트 파일이라 어떤 문자 규칙(인코딩)으로 저장했는지 적어 둘 자리가 없습니다. 요즘 웹 서비스는 대부분 UTF-8로 저장하는데, 한국어 윈도우의 엑셀은 별도 표시가 없으면 CP949(EUC-KR 계열)로 읽습니다. 그래서 같은 파일이 메모장에서는 멀쩡하고 엑셀에서만 깨집니다.</p>
+<p>파일 맨 앞에 BOM이라는 짧은 표시가 있으면 엑셀도 UTF-8로 알아봅니다. 아래 방법은 모두 엑셀에 "이 파일은 UTF-8"이라고 알려 주는 방법입니다.</p>
+<h2>방법 1. 엑셀의 데이터 가져오기</h2>
+<p>파일을 고치지 않고 열 수 있어 가장 안전합니다.</p>
+<ol>
+<li>엑셀에서 빈 통합 문서를 엽니다.</li>
+<li>[데이터] 탭에서 [텍스트/CSV에서]를 누르고 파일을 고릅니다.</li>
+<li>미리보기 창의 [파일 원본]을 "65001: 유니코드(UTF-8)"로 바꿉니다.</li>
+<li>한글이 제대로 보이면 [로드]를 누릅니다.</li>
+</ol>
+<h2>방법 2. 메모장으로 다시 저장</h2>
+<ol>
+<li>CSV 파일을 메모장으로 엽니다. 여기서 한글이 정상으로 보여야 합니다.</li>
+<li>[다른 이름으로 저장]을 누르고 인코딩을 "UTF-8(BOM)"으로 고릅니다.</li>
+<li>새 이름으로 저장한 파일을 엑셀에서 두 번 눌러 엽니다.</li>
+</ol>
+<h2>방법 3. 온라인 도구로 변환</h2>
+<p>엑셀이나 메모장을 쓰기 어려운 환경이라면 <a href="/tools/csv-json-converter/">CSV &amp; JSON 변환기</a>를 이용할 수 있습니다. UTF-8 CSV를 불러와 JSON으로 바꾸고, 그 결과를 다시 CSV로 바꿔 내려받으면 BOM이 붙은 파일이 만들어집니다. 파일은 브라우저 안에서만 처리됩니다. 단, CP949로 저장된 파일은 이 도구에서 한글이 깨지므로 메모장에서 UTF-8로 먼저 저장하세요.</p>
+<h2>깨진 상태로 저장하면 안 되는 이유</h2>
+<p>가장 조심할 점입니다. 한글이 깨진 화면에서 저장 버튼을 누르면 깨진 글자가 그대로 파일에 기록되고, 일부 글자는 되돌릴 수 없습니다. 깨져 보이면 저장하지 말고 닫은 뒤, 원본을 복사해 두고 다시 여세요. 이미 저장했다면 원래 서비스에서 다시 내려받는 것이 가장 빠릅니다.</p>
+<h2>전화번호 앞의 0이 사라지는 문제</h2>
+<p>한글을 해결하고 나면 이 문제를 자주 만납니다. 엑셀은 01012345678을 숫자로 보고 1012345678로 바꿉니다. 우편번호와 사번도 마찬가지이고, 15자리를 넘는 카드번호나 주문번호는 뒷자리가 0으로 바뀝니다.</p>
+<p>방법 1의 미리보기 창에서 [데이터 변환]을 누르고 해당 열의 형식을 "텍스트"로 바꾼 뒤 불러오면 그대로 유지됩니다. 파일을 두 번 눌러 바로 열면 열 형식을 고를 기회가 없으니, 전화번호가 있는 파일은 방법 1을 권합니다.</p>
+<h2>내가 CSV를 만들어 보낼 때</h2>
+<p>엑셀에서 저장할 때 파일 형식을 "CSV UTF-8(쉼표로 분리)"로 고르세요. 목록에 있는 그냥 "CSV(쉼표로 분리)"는 CP949로 저장되어 맥이나 웹 서비스에서 깨질 수 있습니다. 받는 사람이 엑셀만 쓴다면 처음부터 .xlsx로 보내는 편이 가장 간단합니다.</p>
+<div class="box">두 파일의 내용이 달라졌는지 확인하고 싶다면 <a href="/tools/diff-checker/">텍스트 줄 비교기</a>에 원본과 수정본을 붙여넣어 보세요.</div>
+<h2>다른 가이드</h2>
+<ul><li><a href="/guide/character-count-vs-bytes/">글자 수와 바이트는 왜 다를까: 자기소개서 분량 맞추는 법</a></li><li><a href="/guide/reduce-photo-file-size/">사진 용량 줄이는 법: 크기, 품질, 형식 중 무엇부터 바꿀까</a></li></ul>
+</main>
+<footer class="site-footer"><div class="bar"><span><a class="logo" style="font-size:14px" href="/">OmniTools</a> — 다목적 올인원 온라인 도구 모음 플랫폼</span><nav aria-label="사이트 메뉴"><a href="/guide/" aria-current="page">가이드</a><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a></nav></div></footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>글자 수와 바이트는 왜 다를까: 자기소개서 분량 맞추는 법 - OmniTools</title>
+  <meta name="description" content="공백 포함·제외 글자 수와 EUC-KR·UTF-8 바이트의 차이를 예시로 설명하고, 제출 전에 분량을 맞추는 순서를 정리했습니다." />
+  <link rel="canonical" href="https://omnitools.kr/guide/character-count-vs-bytes/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="글자 수와 바이트는 왜 다를까: 자기소개서 분량 맞추는 법" />
+  <meta property="og:description" content="공백 포함·제외 글자 수와 EUC-KR·UTF-8 바이트의 차이를 예시로 설명하고, 제출 전에 분량을 맞추는 순서를 정리했습니다." />
+  <meta property="og:url" content="https://omnitools.kr/guide/character-count-vs-bytes/" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"글자 수와 바이트는 왜 다를까: 자기소개서 분량 맞추는 법","datePublished":"2026-12-26","dateModified":"2026-12-26","author":{"@type":"Organization","name":"OmniTools"},"mainEntityOfPage":"https://omnitools.kr/guide/character-count-vs-bytes/"}</script>
+  <meta name="google-adsense-account" content="ca-pub-9570087715213390" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9570087715213390" crossorigin="anonymous"></script>
+  <style>
+    body { margin: 0; background: #f8fafc; color: #334155; font: 15px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { color: #0f172a; font-size: 26px; margin: 16px 0 4px; }
+    h2 { color: #0f172a; font-size: 18px; margin: 32px 0 8px; }
+    a { color: #4f46e5; }
+    li { margin: 4px 0; }
+    .date { color: #64748b; font-size: 13px; }
+    .site-header { background: #fff; border-bottom: 1px solid #e2e8f0; }
+    .site-footer { background: #fff; border-top: 1px solid #e2e8f0; padding: 24px 20px 96px; font-size: 13px; color: #64748b; }
+    .bar { max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+    .site-header .bar { padding: 14px 20px; }
+    .logo { color: #0f172a; font-size: 18px; font-weight: 800; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    nav a { color: #475569; font-size: 13px; font-weight: 600; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    nav a[aria-current="page"] { color: #4f46e5; }
+    .wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { color: #0f172a; background: #f1f5f9; }
+    .box { margin: 24px 0; padding: 14px 18px; border-left: 4px solid #4f46e5; background: #eef2ff; }
+    .posts { list-style: none; padding: 0; }
+    .posts li { margin: 0; padding: 16px 0; border-bottom: 1px solid #e2e8f0; }
+    .posts a { font-size: 17px; font-weight: 700; text-decoration: none; }
+    .posts p { margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+<header class="site-header"><div class="bar"><a class="logo" href="/">OmniTools</a><nav aria-label="사이트 메뉴"><a href="/guide/" aria-current="page">가이드</a><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a></nav></div></header>
+<main>
+<p><a href="/guide/">가이드 전체 보기</a></p>
+<h1>글자 수와 바이트는 왜 다를까: 자기소개서 분량 맞추는 법</h1>
+<p class="date">작성일 2026-12-26</p>
+<p>분명히 1,000자에 맞춰 썼는데 제출 화면에서는 초과라고 나오는 일이 있습니다. 대부분은 제출처가 글자 수가 아니라 바이트로 세거나, 공백과 줄바꿈을 다르게 세기 때문입니다. 세는 기준만 알면 제출 직전에 문장을 급하게 지우는 일을 피할 수 있습니다.</p>
+<h2>같은 문장도 기준에 따라 숫자가 다르다</h2>
+<p>"안녕하세요 2027"이라는 짧은 문장을 네 가지 기준으로 세면 다음과 같습니다.</p>
+<div class="wrap"><table><tr><th>기준</th><th>결과</th><th>세는 방법</th></tr><tr><td>공백 포함 글자 수</td><td>10자</td><td>한글 5 + 공백 1 + 숫자 4</td></tr><tr><td>공백 제외 글자 수</td><td>9자</td><td>공백을 뺌</td></tr><tr><td>EUC-KR 바이트</td><td>15바이트</td><td>한글 2바이트, 공백·숫자 1바이트</td></tr><tr><td>UTF-8 바이트</td><td>20바이트</td><td>한글 3바이트, 공백·숫자 1바이트</td></tr></table></div>
+<p>EUC-KR과 UTF-8은 글자를 컴퓨터에 저장하는 방식입니다. 한글 한 글자가 EUC-KR에서는 2바이트, UTF-8에서는 3바이트를 차지합니다. 영문, 숫자, 공백은 양쪽 모두 1바이트입니다.</p>
+<h2>1,000바이트는 한글로 몇 자일까</h2>
+<div class="wrap"><table><tr><th>제한</th><th>한글만 쓸 때 (EUC-KR)</th><th>한글만 쓸 때 (UTF-8)</th></tr><tr><td>1,000바이트</td><td>500자</td><td>약 333자</td></tr><tr><td>2,000바이트</td><td>1,000자</td><td>약 666자</td></tr><tr><td>3,000바이트</td><td>1,500자</td><td>1,000자</td></tr></table></div>
+<p>실제 글에는 1바이트인 공백과 숫자, 문장부호가 섞이므로 표보다 조금 더 쓸 수 있습니다. 제한이 바이트로만 적혀 있고 방식이 나와 있지 않다면, 제출 화면에 한글 한 글자를 입력해 숫자가 2가 되는지 3이 되는지 보세요. 가장 빠르고 확실한 확인 방법입니다.</p>
+<h2>자주 놓치는 세 가지</h2>
+<p><b>줄바꿈.</b> 화면에는 보이지 않지만 1바이트나 2바이트로 세는 곳이 많습니다. 문단을 자주 나누면 이것만으로 수십 바이트가 늘어납니다.</p>
+<p><b>복사할 때 바뀌는 문장부호.</b> 워드프로세서는 곧은따옴표를 둥근따옴표로, 점 세 개를 말줄임표 한 글자로 바꾸기도 합니다. 이런 기호는 1바이트가 아니라 2~3바이트입니다.</p>
+<p><b>이모지와 특수문자.</b> 한 글자로 보여도 두 글자 이상으로 세는 경우가 많고, 제출 시스템에 따라 깨질 수도 있습니다. 공식 문서에서는 쓰지 않는 편이 안전합니다.</p>
+<h2>분량을 맞추는 순서</h2>
+<ol>
+<li>모집 공고에서 기준을 확인합니다. 글자 수인지 바이트인지, 공백을 포함하는지 봅니다.</li>
+<li>제한의 95% 정도를 목표로 씁니다. 마지막에 단어를 고칠 여유가 생깁니다.</li>
+<li><a href="/tools/text-counter/">글자 수 &amp; 바이트 계산기</a>에 붙여넣어 해당하는 항목을 확인합니다.</li>
+<li>제출 화면에 붙여넣은 뒤 그 화면의 숫자를 다시 확인합니다. 최종 기준은 언제나 제출 화면입니다.</li>
+</ol>
+<h2>넘쳤을 때 먼저 줄일 곳</h2>
+<p>내용을 덜어 내기 전에 표현부터 줄여 보세요. "~을 할 수 있었습니다"는 "~했습니다"로, "~라고 생각합니다"는 단정하는 문장으로 바꿀 수 있습니다. "저는", "또한", "이러한"처럼 빼도 뜻이 통하는 말도 많습니다. "프로젝트를 진행하는 과정에서 소통의 중요성을 배울 수 있었습니다"(35자)를 "프로젝트에서 소통의 중요성을 배웠습니다"(21자)로 줄이면 뜻은 그대로인데 14자가 남습니다.</p>
+<div class="box">원고지 매수가 필요한 글이라면 계산기의 원고지 항목을 참고하세요. 공백 포함 글자 수를 200으로 나눈 값이라 실제 원고지에 옮길 때보다 적게 나올 수 있습니다.</div>
+<h2>다른 가이드</h2>
+<ul><li><a href="/guide/reduce-photo-file-size/">사진 용량 줄이는 법: 크기, 품질, 형식 중 무엇부터 바꿀까</a></li><li><a href="/guide/fix-csv-korean-encoding/">엑셀에서 CSV 한글이 깨질 때: 원인과 세 가지 해결 방법</a></li></ul>
+</main>
+<footer class="site-footer"><div class="bar"><span><a class="logo" style="font-size:14px" href="/">OmniTools</a> — 다목적 올인원 온라인 도구 모음 플랫폼</span><nav aria-label="사이트 메뉴"><a href="/guide/" aria-current="page">가이드</a><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a></nav></div></footer>
+</body>
+</html>

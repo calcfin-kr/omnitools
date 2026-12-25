@@ -14,6 +14,7 @@ export const isPlainClick = (e: { button: number; metaKey: boolean; ctrlKey: boo
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 export const SITE_PAGES = [
+  { href: "/guide/", label: "가이드" },
   { href: "/about.html", label: "소개" },
   { href: "/contact.html", label: "문의" },
   { href: "/terms.html", label: "이용약관" },
