@@ -270,8 +270,8 @@ export const QrCodeStudioTool: React.FC = () => {
                   className="w-full p-1.5 text-xs border border-slate-200 rounded-lg bg-white"
                 >
                   <option value={1}>1 (최소)</option>
-                  <option value={2}>2 (권장)</option>
-                  <option value={4}>4 (넓게)</option>
+                  <option value={2}>2 (기본)</option>
+                  <option value={4}>4 (인쇄용)</option>
                 </select>
               </div>
             </div>

@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { CATEGORIES, TOOLS } from "./src/data/toolsList";
 import { GUIDES, HOME_INTRO } from "./src/data/guides";
+import { GUIDE_EXTRAS } from "./src/data/guideExtras";
 import { HOME_DESCRIPTION, SITE_URL, toolPath, toolTitle, SITE_PAGES } from "./src/utils/routes";
 
 const STATIC_PAGES = ["about.html", "contact.html", "terms.html", "privacy.html"];
@@ -42,6 +43,21 @@ const homeBody = () =>
         .join("")
   );
 
+const extraBody = (id: string) => {
+  const extra = GUIDE_EXTRAS[id];
+  if (!extra) return "";
+  const row = (tag: "th" | "td", cells: string[]) =>
+    `<tr>${cells.map((c) => `<${tag} class="py-2 pr-4">${esc(c)}</${tag}>`).join("")}</tr>`;
+  return (
+    `<h2 class="text-base font-bold">${esc(extra.exampleTitle)}</h2><p>${esc(extra.exampleText)}</p>` +
+    `<div class="overflow-x-auto"><table class="w-full text-left text-xs break-keep"><thead>${row("th", extra.table[0])}</thead>` +
+    `<tbody>${extra.table.slice(1).map((r) => row("td", r)).join("")}</tbody></table></div><p>${esc(extra.exampleNote)}</p>` +
+    `<h2 class="text-base font-bold">이럴 때는 이렇게</h2>` +
+    extra.tips.map((t) => `<h3 class="font-semibold">${esc(t.title)}</h3><p>${esc(t.text)}</p>`).join("") +
+    (extra.links ?? []).map((l) => `<p><a class="text-indigo-600" href="${l.href}">${esc(l.label)}</a></p>`).join("")
+  );
+};
+
 const toolBody = (id: string) => {
   const tool = TOOLS.find((t) => t.id === id)!;
   const guide = GUIDES[id];
@@ -51,6 +67,7 @@ const toolBody = (id: string) => {
       `<h1 class="text-xl font-bold">${esc(tool.koreanName)}</h1><p>${esc(tool.description)}</p>` +
       `<h2 class="text-base font-bold">이 도구는</h2><p>${esc(guide.intro)}</p>` +
       `<h2 class="text-base font-bold">사용 방법</h2>${list("ol", guide.steps)}` +
+      extraBody(id) +
       `<h2 class="text-base font-bold">계산 기준과 주의할 점</h2>${list("ul", guide.notes)}` +
       `<h2 class="text-base font-bold">자주 묻는 질문</h2>${guide.faq.map((f) => `<h3 class="font-semibold">${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}` +
       (related.length ? `<h2 class="text-base font-bold">같은 분류의 다른 도구</h2>${toolLinks(related)}` : "")
